@@ -34,3 +34,9 @@ zip 大小 479,693 字节。
 ## 许可
 
 GPL-3.0，见 LICENSE。包内另含 Exo 2 字体许可文件。地图图片运行时从玩家自己的游戏文件解码，包内不含游戏素材。
+
+## 代码修改存档（2026-12-23 补记）
+
+- companion 模块未改（官方 .so 原样），改动只有 manifest（地图铺满跟随），最终版补传在 `source/manifest.json`。
+- 宿主侧代码修改在 fork 仓库 gabrie/peanuts-native-duo-fullscreen：DQXI 1.0.3 登记提交 `2389754d7`、UE4 PSO 命令池 crash 修复提交 `c4746e4ff`，过程见 BUILD.md。
+- 编译用的 LZ5/Lizard 解码 worker 是当时在 Ubuntu 上临时构建的工具，源码未随本仓库保存、构建残余已清理；BUILD.md 记录了做法（Lizard 源码编 worker 接 DM_OODLE 协议），重做需按文档重建。这是缺口，如实标注。

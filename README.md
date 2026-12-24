@@ -40,3 +40,14 @@ GPL-3.0，见 LICENSE。包内另含 Exo 2 字体许可文件。地图图片运�
 - companion 模块未改（官方 .so 原样），改动只有 manifest（地图铺满跟随），最终版补传在 `source/manifest.json`。
 - 宿主侧代码修改在 fork 仓库 gabrie/peanuts-native-duo-fullscreen：DQXI 1.0.3 登记提交 `2389754d7`、UE4 PSO 命令池 crash 修复提交 `c4746e4ff`，过程见 BUILD.md。
 - 编译用的 LZ5/Lizard 解码 worker 是当时在 Ubuntu 上临时构建的工具，源码未随本仓库保存、构建残余已清理；BUILD.md 记录了做法（Lizard 源码编 worker 接 DM_OODLE 协议），重做需按文档重建。这是缺口，如实标注。
+
+
+## 完整源码重建（2026-12-24）
+
+此前本地源码文件夹已删，仓库只有成品包和部分改动记录。现按官方源码
+（igawa6/eden-duo-companions 基线 `14e09fb`，与交付版 1.0.2 的官方基线一致）
+加本汉化/适配改动记录重建完整源码：`source/` 下含 `native/`、`tools/`、
+`packages/DragonQuestXIS/`、`docs/`，只收源码、不收编译过程文件。
+构建命令见 `source/BUILD.md`，克隆后按命令可直接编译出 `01006C300E9F0000.so`（已实测）。
+重建产物功能与交付版一致，逐字节不保证相同。
+Ubuntu 本地源码文件夹与本仓库 main 一致。

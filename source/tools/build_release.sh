@@ -38,6 +38,13 @@
 #   01008C0016544000-SeaOfStars-<ver>.dsmod.zip (opt-in GAMES=sos)
 #   0100E67012924000-TheWitcher3-<ver>.dsmod.zip (opt-in GAMES=w3)
 #   01006C300E9F0000-DragonQuestXIS-<ver>.dsmod.zip (opt-in GAMES=dq11)
+#   0100C1F0051B6000-DonkeyKongCountryTropicalFreeze-<ver>.dsmod.zip (opt-in GAMES=dkctf)
+#   010062B01525C000-Persona4Golden-<ver>.dsmod.zip (opt-in GAMES=p4g)
+#   0100BC300CB48000-Spira-<ver>.dsmod.zip (opt-in GAMES=spira)
+#   0100535012974000-Hades-<ver>.dsmod.zip (opt-in GAMES=hades)
+#   0100D9F01D474000-RhythmHeavenGroove-<ver>.dsmod.zip (no module, opt-in GAMES=rhg)
+#   010057D006492000-OctopathTraveler-<ver>.dsmod.zip (opt-in GAMES=ot1)
+#   010069401ADB8000-UnicornOverlord-<ver>.dsmod.zip (opt-in GAMES=uo)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -87,10 +94,17 @@
 #   SOS_ANDROID_SO                      Sea of Stars (01008C0016544000.so from tools/sea-of-stars/package.py module, Android only, opt-in GAMES=sos)
 #   W3_LINUX_SO / W3_ANDROID_SO         The Witcher 3: Wild Hunt (dsmod-w3, opt-in GAMES=w3)
 #   DQ11_LINUX_SO / DQ11_ANDROID_SO     DRAGON QUEST XI S (dsmod-dq11, opt-in GAMES=dq11)
+#   DKCTF_ANDROID_SO                    Donkey Kong Country: Tropical Freeze (dsmod-dkctf, Android only, opt-in GAMES=dkctf)
+#   P4G_ANDROID_SO                      Persona 4 Golden (dsmod-p4g, Android only, opt-in GAMES=p4g)
+#   SPIRA_ANDROID_SO                    FINAL FANTASY X/X-2 HD Remaster (tools/spira/build.py, Android only, opt-in GAMES=spira)
+#   SPIRA_VERSION defaults to 1.2.1.
+#   HADES_LINUX_SO / HADES_ANDROID_SO   Hades (dsmod-hades, opt-in GAMES=hades)
+#   OT1_LINUX_SO / OT1_ANDROID_SO       OCTOPATH TRAVELER (dsmod-octopath-traveler, opt-in GAMES=ot1)
+#   UO_LINUX_SO / UO_ANDROID_SO         Unicorn Overlord (dsmod-uo, opt-in GAMES=uo)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.2
-# FFR_VERSION to 1.0.11, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.0, DDV_VERSION to 1.1.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0 and DQ11_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.13, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.1, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.1, DDV_VERSION to 1.1.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0, DQ11_VERSION to 1.1.0, DKCTF_VERSION to 1.0.0 and OT1_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -224,6 +238,24 @@ fi
 if want dq11; then
   : "${DQ11_LINUX_SO:?set DQ11_LINUX_SO}" "${DQ11_ANDROID_SO:?set DQ11_ANDROID_SO}"
 fi
+if want dkctf; then
+  : "${DKCTF_ANDROID_SO:?set DKCTF_ANDROID_SO}"
+fi
+if want p4g; then
+  : "${P4G_ANDROID_SO:?set P4G_ANDROID_SO}"
+fi
+if want spira; then
+  : "${SPIRA_ANDROID_SO:?set SPIRA_ANDROID_SO}"
+fi
+if want ot1; then
+  : "${OT1_LINUX_SO:?set OT1_LINUX_SO}" "${OT1_ANDROID_SO:?set OT1_ANDROID_SO}"
+fi
+if want hades; then
+  : "${HADES_LINUX_SO:?set HADES_LINUX_SO}" "${HADES_ANDROID_SO:?set HADES_ANDROID_SO}"
+fi
+if want uo; then
+  : "${UO_LINUX_SO:?set UO_LINUX_SO}" "${UO_ANDROID_SO:?set UO_ANDROID_SO}"
+fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
 TMP=$(mktemp -d)
@@ -250,7 +282,7 @@ pkg() {
 
 if want p5r; then
   # shellcheck disable=SC2046
-  pkg Persona5Royal Persona5RoyalDS "${P5R_VERSION:-1.1.1}" \
+  pkg Persona5Royal Persona5RoyalDS "${P5R_VERSION:-1.1.2}" \
     --module "android-arm64-v8a=$P5R_ANDROID_SO" --module "linux-x86_64=$P5R_LINUX_SO" \
     $(build_ids Persona5Royal)
 fi
@@ -360,7 +392,7 @@ if want echoes; then
 fi
 if want ffr; then
   # Update 1.0.1; other builds are refused.
-  pkg FinalFantasyResonance FinalFantasyResonance "${FFR_VERSION:-1.0.11}" --min-runtime 25 \
+  pkg FinalFantasyResonance FinalFantasyResonance "${FFR_VERSION:-1.0.13}" --min-runtime 25 \
     --module "linux-x86_64=$FFR_LINUX_SO" --module "android-arm64-v8a=$FFR_ANDROID_SO" \
     --build-id 84E182F72EE1DA4F477804BD05B54C1500000000000000000000000000000000
 fi
@@ -453,7 +485,7 @@ if want ff1; then
   # tools/ffpr/build_all.py (Android arm64 only); it reads the game and writes nothing. Sprites and the world map come
   # from the player's own romfs at runtime; nothing of the game ships. min_runtime 25: texture readback.
   # shellcheck disable=SC2046
-  pkg FinalFantasyI FinalFantasyI "${FF1_VERSION:-1.0.0}" --min-runtime 25 \
+  pkg FinalFantasyI FinalFantasyI "${FF1_VERSION:-1.0.1}" --min-runtime 25 \
     --module "android-arm64-v8a=$FF1_ANDROID_SO" \
     $(build_ids FinalFantasyI)
 fi
@@ -462,7 +494,7 @@ if want ff2; then
   # tools/ffpr/build_all.py (Android arm64 only); it reads the game and writes nothing. Sprites and the world map come
   # from the player's own romfs at runtime; nothing of the game ships. min_runtime 25: texture readback.
   # shellcheck disable=SC2046
-  pkg FinalFantasyII FinalFantasyII "${FF2_VERSION:-1.0.0}" --min-runtime 25 \
+  pkg FinalFantasyII FinalFantasyII "${FF2_VERSION:-1.0.1}" --min-runtime 25 \
     --module "android-arm64-v8a=$FF2_ANDROID_SO" \
     $(build_ids FinalFantasyII)
 fi
@@ -471,7 +503,7 @@ if want ff3; then
   # tools/ffpr/build_all.py (Android arm64 only); it reads the game and writes nothing. Sprites and the world map come
   # from the player's own romfs at runtime; nothing of the game ships. min_runtime 25: texture readback.
   # shellcheck disable=SC2046
-  pkg FinalFantasyIII FinalFantasyIII "${FF3_VERSION:-1.0.0}" --min-runtime 25 \
+  pkg FinalFantasyIII FinalFantasyIII "${FF3_VERSION:-1.0.1}" --min-runtime 25 \
     --module "android-arm64-v8a=$FF3_ANDROID_SO" \
     $(build_ids FinalFantasyIII)
 fi
@@ -480,7 +512,7 @@ if want ff4; then
   # tools/ffpr/build_all.py (Android arm64 only); it reads the game and writes nothing. Sprites and the world map come
   # from the player's own romfs at runtime; nothing of the game ships. min_runtime 25: texture readback.
   # shellcheck disable=SC2046
-  pkg FinalFantasyIV FinalFantasyIV "${FF4_VERSION:-1.0.0}" --min-runtime 25 \
+  pkg FinalFantasyIV FinalFantasyIV "${FF4_VERSION:-1.0.1}" --min-runtime 25 \
     --module "android-arm64-v8a=$FF4_ANDROID_SO" \
     $(build_ids FinalFantasyIV)
 fi
@@ -489,7 +521,7 @@ if want ff5; then
   # tools/ffpr/build_all.py (Android arm64 only); it reads the game and writes nothing. Sprites and the world map come
   # from the player's own romfs at runtime; nothing of the game ships. min_runtime 25: texture readback.
   # shellcheck disable=SC2046
-  pkg FinalFantasyV FinalFantasyV "${FF5_VERSION:-1.0.0}" --min-runtime 25 \
+  pkg FinalFantasyV FinalFantasyV "${FF5_VERSION:-1.0.1}" --min-runtime 25 \
     --module "android-arm64-v8a=$FF5_ANDROID_SO" \
     $(build_ids FinalFantasyV)
 fi
@@ -514,7 +546,7 @@ if want dqb2; then
   # Game 1.7.3 (main build 4F3D7E03666AF9B8...). Reads only; item names are copied from the running game, so nothing of
   # the game ships. min_runtime 22: the manifest uses the top-level "preload" key.
   # shellcheck disable=SC2046
-  pkg DragonQuestBuilders2 DragonQuestBuilders2 "${DQB2_VERSION:-1.0.0}" --min-runtime 22 \
+  pkg DragonQuestBuilders2 DragonQuestBuilders2 "${DQB2_VERSION:-1.0.1}" --min-runtime 22 \
     --module "linux-x86_64=$DQB2_LINUX_SO" --module "android-arm64-v8a=$DQB2_ANDROID_SO" \
     $(build_ids DragonQuestBuilders2)
 fi
@@ -546,11 +578,60 @@ if want w3; then
     $(build_ids TheWitcher3)
 fi
 if want dq11; then
-  # Game 1.0.3 (main build 1719AABFA5EAE42B). Reads only; the area map pictures are decoded at run time from the player's
-  # own pak files (pinned by offset and CRC-32), so nothing of the game ships. min_runtime 22: read_romfs.
+  # Game 1.0.3 (main build 1719AABFA5EAE42B). Pictures, font and texts are read at run time from the player's own pak files
+  # (pinned by offset and CRC-32), so nothing of the game ships. min_runtime 22: read_romfs. The load plan for what is done by
+  # touch (dualscreen/guest/<build>/load-plan.json) comes from tools/dragon-quest-xi-s/build_helper_plan.py.
   # shellcheck disable=SC2046
-  pkg DragonQuestXIS DragonQuestXIS "${DQ11_VERSION:-1.0.0}" --min-runtime 22 \
+  pkg DragonQuestXIS DragonQuestXIS "${DQ11_VERSION:-1.1.0}" --min-runtime 22 \
     --module "linux-x86_64=$DQ11_LINUX_SO" --module "android-arm64-v8a=$DQ11_ANDROID_SO" \
     $(build_ids DragonQuestXIS)
+fi
+if want dkctf; then
+  # Base v0 (0E7A480A50A0D3DD...) and Update v131072 (F48BD40D89B529C1...).
+  # Art and fonts are decoded at runtime from the player's own UI/UIPak.pak; nothing of the game ships.
+  # Read-only by default; includes opt-in cheats (all default Off). Android arm64-v8a only.
+  # shellcheck disable=SC2046
+  pkg DonkeyKongCountryTropicalFreeze DonkeyKongCountryTropicalFreeze "${DKCTF_VERSION:-1.0.0}" --min-runtime 18 \
+    --module "android-arm64-v8a=$DKCTF_ANDROID_SO" \
+    $(build_ids DonkeyKongCountryTropicalFreeze)
+fi
+if want p4g; then
+  # Game 1.0.2; the all-zero build ID is the Russian translation's main, the module's code fingerprints decide.
+  # shellcheck disable=SC2046
+  pkg Persona4Golden Persona4Golden "${P4G_VERSION:-1.0.0}" --min-runtime 18 \
+    --module "android-arm64-v8a=$P4G_ANDROID_SO" \
+    $(build_ids Persona4Golden)
+fi
+if want spira; then
+  # Collection 1.0.0. X and X-2 share the launcher ID and the module also checks the active program.
+  # shellcheck disable=SC2046
+  pkg Spira Spira "${SPIRA_VERSION:-1.2.1}" --min-runtime 25 \
+    --module "android-arm64-v8a=$SPIRA_ANDROID_SO" \
+    $(build_ids Spira)
+fi
+if want ot1; then
+  # Game 1.0.5 (main build 67DACC049CEEE858). Art, fonts, tables and texts are read at run time from the player's own game, so
+  # nothing of it ships. Items and gear by touch and the battle commands go through a helper in the package's patches. min_runtime 25.
+  pkg OctopathTraveler OctopathTraveler "${OT1_VERSION:-1.0.0}" --min-runtime 25 \
+    --module "linux-x86_64=$OT1_LINUX_SO" --module "android-arm64-v8a=$OT1_ANDROID_SO" \
+    --build-id 67DACC049CEEE8585B1583336C565B4300000000000000000000000000000000
+fi
+if want hades; then
+  # Base v0 (C7C02B758C0E1840) and update v589824 (D41357A3DA356B09). Read-only; art and texts come from the player's RomFS.
+  # shellcheck disable=SC2046
+  pkg Hades Hades "${HADES_VERSION:-1.0.1}" --min-runtime 25 \
+    --module "linux-x86_64=$HADES_LINUX_SO" --module "android-arm64-v8a=$HADES_ANDROID_SO" \
+    $(build_ids Hades)
+fi
+if want rhg; then
+  # Base game (03FF4A3BEC96BDE3), data file and patches only.
+  pkg RhythmHeavenGroove RhythmHeavenGroove "${RHG_VERSION:-1.0.0}" --min-runtime 17
+fi
+if want uo; then
+  # Western v1.05 (C841FFE2717FF03A). Map and hero portraits decoded at runtime from RomFS CPKs.
+  # shellcheck disable=SC2046
+  pkg UnicornOverlord UnicornOverlord "${UO_VERSION:-1.0.0}" --min-runtime 18 \
+    --module "linux-x86_64=$UO_LINUX_SO" --module "android-arm64-v8a=$UO_ANDROID_SO" \
+    $(build_ids UnicornOverlord)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

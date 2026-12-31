@@ -1,27 +1,27 @@
-# Dragon Quest XI S — Peanuts Native Companion (1.0.3 游戏, 现状版)
+# Dragon Quest XI S — Peanuts Native Companion 汉化版 1.1.2 (1.0.3 游戏)
 
-《勇者斗恶龙XI S》下屏 companion，适配 Lite+ 下屏 1280×960。**现状版，未做完**：只有区域地图（跟随主角滚动），未汉化，其他页面还没做。
+《勇者斗恶龙XI S》下屏 companion 汉化版，适配 Lite+ 下屏 1280×960。基于官方 companion 1.1.0（地点/队伍道具配方/任务图鉴/战斗页/可选触摸），动态文本改读游戏简体中文文本表。Gabrie 2026-12-31 实机验过可用。
 
 - 游戏：DRAGON QUEST XI S，TitleID `01006C300E9F0000`，版本 **1.0.3**（v196608）
-- Companion 版本：1.0.2
+- Companion 版本：1.1.2（汉化版，官方 1.1.0 适配+汉化）
 - 宿主：Peanuts Native 0.2.2.14 或更新（宿主需含 DQXI 1.0.3 登记与 PSO 命令池修复，见 BUILD.md；companion 不打进 APK，单独安装 zip）
-- 基于官方 igawa6/eden-duo-companions 的 DQXI companion 1.0.0，只改 manifest 适配下屏尺寸与地图铺满跟随，模块未动（.so sha256 与官方登记一致）
+- 基于官方 igawa6/eden-duo-companions 的 DQXI companion 1.1.0，manifest 缩放适配 1280×960，模块改读游戏 zh-Hans 文本表并换中文游戏字体
 
 ## 安装
 
 把 zip 放到设备 `Download/Companion/`，在 Peanuts 里安装。文件名不要改：
 
-`01006C300E9F0000-DragonQuestXIS-1.0.2.dsmod.zip`
+`01006C300E9F0000-DragonQuestXIS-1.1.2.dsmod.zip`
 
 仓库里存的是 base64 文本，还原：
 
 ```sh
-cat 01006C300E9F0000-DragonQuestXIS-1.0.2.dsmod.zip.b64.part* | base64 -d > 01006C300E9F0000-DragonQuestXIS-1.0.2.dsmod.zip
-sha256sum 01006C300E9F0000-DragonQuestXIS-1.0.2.dsmod.zip
-# d132234fdbb9e6f2ffbfed7ea0b9b3158a2aca704243ddae754c8cda54d566bd
+cat 01006C300E9F0000-DragonQuestXIS-1.1.2.dsmod.zip.b64.part* | base64 -d > 01006C300E9F0000-DragonQuestXIS-1.1.2.dsmod.zip
+sha256sum 01006C300E9F0000-DragonQuestXIS-1.1.2.dsmod.zip
+# f3101147896226a721c09f6b7bdb629e9d34a98c81c1d8bdf4aaaf65551e1cad
 ```
 
-zip 大小 479,693 字节。
+zip 大小 1,132,828 字节。触摸操作默认关；开触摸前先备份存档，触摸会写存档。
 
 ## 地图显示
 
@@ -51,3 +51,17 @@ GPL-3.0，见 LICENSE。包内另含 Exo 2 字体许可文件。地图图片运�
 构建命令见 `source/BUILD.md`，克隆后按命令可直接编译出 `01006C300E9F0000.so`（已实测）。
 重建产物功能与交付版一致，逐字节不保证相同。
 Ubuntu 本地源码文件夹与本仓库 main 一致。
+
+
+## 1.1.2 汉化与适配（2026-12-31）
+
+问题：官方 1.1.0 是英文版，manifest 1240×1080 不合 Lite+ 1280×960；道具名、怪物名、任务文本等动态文本由模块从玩家游戏文件读，钉死英文文本表 `L10N/en/DataTables/Text/DT_TextPack*` 的偏移+校验和，字体是游戏英文 TTF 现场光栅化、只有拉丁字母，界面翻中文也解决不了动态文本全英文。
+
+解法：
+- manifest 全部 rect 及滚动区/行高/wrap 按 1240×1080→1280×960 比例缩放，边界校验不溢出，compact JSON。
+- 动态文本改读游戏 zh-Hans 文本表，重新生成全部偏移表（道具 2740/怪物 739/提示 415 等抽查正确）；中文字体钉游戏中文 TTF，字体系统加 CJK 字形。
+- manifest 静态文本与模块自有字符串汉化，名词查游戏官方简中；无官方对应词的（暗属性、Pep 元气、任务状态/筛选/排序等）按意思译，官方表少量日文残留原样保留，如实标注。
+- 触摸开关 `dq.touch_items`/`dq.touch_party` 保持默认关。
+- 版本 1.1.2，成品 zip sha256 `f3101147896226a721c09f6b7bdb629e9d34a98c81c1d8bdf4aaaf65551e1cad`，host tests 21 过，Gabrie 实机验过可用。
+- 源码在 `source/`（native/tools/packages/DragonQuestXIS/docs，官方最新克隆加汉化改动），完整可编译，只收源码。
+- 游戏本体重新完整编译打包时官方 packer 缺 LZ5 解码器（unoodle 解不了 LZ5，shader 0 报错）：用开源 lizard 源码编 LZ5 worker 喂给 packer，解出 38,892 个 shader 与 profile 全对上。worker 二进制保留在 Ubuntu `~/dqxi-lz5worker/`，源码为开源 lizard，重做按 BUILD.md。

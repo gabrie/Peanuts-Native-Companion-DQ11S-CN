@@ -1,7 +1,7 @@
 # 构建说明（完整源码）
 
 本仓库 `source/` 是完整可编译源码：`native/`、`tools/`、`packages/DragonQuestXIS/`、`docs/`
-（上游 igawa6/eden-duo-companions 基线 `14e09fb` 加本汉化/适配改动，2026-12-24 重建）。
+（上游 igawa6/eden-duo-companions 官方 1.1.0 最新克隆加 1.1.2 汉化改动，2026-12-31 更新）。
 只收源码，不收编译过程文件（`.gitignore` 挡构建产物）。
 Ubuntu 本地文件夹与本仓库 main 一致（remote 指向本仓库，工作区干净）。
 `packages/XenobladeChroniclesXDefinitiveEdition/dualscreen/manifest.json` 与

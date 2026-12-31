@@ -299,6 +299,7 @@ struct Island {
     int area = 0;
     std::string texture;
     double wx = 0, wy = 0, bw = 0, bh = 0;
+    bool shown = true;  // the game's own world map shows it now (its capture's VisibleCondition holds)
 };
 
 // A place the world map shows (CPP_UI_WldMapSubsystem.FldObjDataMap: the known ones), in land coordinates. Besides those, every
@@ -760,7 +761,8 @@ private:
 
 class Reader {
 public:
-    // Per-build roots; false when this build is unknown or the roots do not validate.
+    // Per-build roots; false when this build is unknown or the roots do not validate. They are empty until the game has started
+    // its engine, and a host may create the module before that (Eden Duo does): call it again until it is true.
     bool Init(const EdenDsmodHostApi* host, const char* build_hex, std::string& why);
     void Update(const EdenDsmodHostApi* host, GameState& out);
     // Between full updates in a battle: re-read only HP/MP of the units Update found (a few small reads).
@@ -846,6 +848,18 @@ private:
         std::vector<MapState::Dwelling> dwellings;
         std::vector<MapState::Area> areas;
     } walk_;
+    // The save's story progress and flags, which the game's conditions are judged by (EvalCondition). False: not readable now
+    struct Story {
+        std::vector<int32_t> progress;
+        std::vector<uint8_t> flags;
+        bool Holds(const std::string& cond) const;  // an empty condition holds; one that cannot be read as such does not
+    };
+    bool ReadStory(Story& st);
+    // The world map's landmasses by area: whether the game shows each, as last judged (kept while the save cannot be read, so that
+    // none blinks); shown_save_: the save object it was judged on
+    std::map<int, bool> land_shown_;
+    uint64_t shown_save_ = 0;
+    void ReadShown(uint64_t capture, const Story* story, Island& is);
     // The field object list's dwelling rows (static data, read once): where each is and the condition that shows it
     struct DwellingRow {
         double x = 0, y = 0;
